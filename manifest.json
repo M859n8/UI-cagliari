@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "My First Extension",
+  "version": "1.0",
+  "description": "A simple beginner Chrome extension",
+
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "My Extension"
+  },
+
+  "icons": {
+    "16": "icons/icon.png",
+    "48": "icons/icon.png",
+    "128": "icons/icon.png"
+  }
+}
