@@ -20,5 +20,7 @@
       "matches": ["<all_urls>"],
       "js": ["scripts/access_to_labels.js"]
     }
-  ]
+  ],
+
+  "permissions": ["clipboardRead"]
 }
