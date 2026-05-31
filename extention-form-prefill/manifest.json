@@ -1,12 +1,12 @@
 {
   "manifest_version": 3,
-  "name": "My First Extension",
+  "name": "Fill form from clipboard",
   "version": "1.0",
-  "description": "A simple beginner Chrome extension",
+  "description": "Fill form fields with values from the clipboard using AI",
 
   "action": {
     "default_popup": "popup.html",
-    "default_title": "My Extension"
+    "default_title": "Fill form from clipboard"
   },
 
   "icons": {

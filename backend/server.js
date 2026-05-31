@@ -18,21 +18,22 @@ const client = new OpenAI({
 
 app.post("/parse", async (req, res) => {
   const { clipboardText, fields } = req.body;
+  console.log("Received fields:", fields);
 
   try {
     const prompt = `
-You are a form autofill AI.
+    You are a form autofill AI.
 
-Return ONLY valid JSON.
+    Return ONLY valid JSON.
 
-Form fields:
-${JSON.stringify(fields, null, 2)}
+    Form fields:
+    ${JSON.stringify(fields, null, 2)}
 
-Clipboard text:
-"""
-${clipboardText}
-"""
-`;
+    Clipboard text:
+    """
+    ${clipboardText}
+    """
+    `;
 
     const completion = await client.chat.completions.create({
       model: "llama-3.3-70b-versatile",
