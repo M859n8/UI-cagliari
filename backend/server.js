@@ -21,19 +21,31 @@ app.post("/parse", async (req, res) => {
   console.log("Received fields:", fields);
 
   try {
-    const prompt = `
-    You are a form autofill AI.
+    const prompt = `Extract data from the text to fill the fields. Return ONLY a flat JSON object (no markdown/text).
+    RULES:
+    1. Keys MUST perfectly match the "label" property. Translate if needed.
+    2. If a field has "choices", the value MUST exactly match one item from that array.
+    3. Omit fields that cannot be filled.
 
-    Return ONLY valid JSON.
+    Fields: ${JSON.stringify(fields)}
+    Text: "${clipboardText}"`;
 
-    Form fields:
-    ${JSON.stringify(fields, null, 2)}
 
-    Clipboard text:
-    """
-    ${clipboardText}
-    """
-    `;
+
+
+   // const prompt = `
+   // You are a form autofill AI.
+//
+   // Return ONLY valid JSON.
+//
+   // Form fields:
+   // ${JSON.stringify(fields, null, 2)}
+//
+   // Clipboard text:
+   // """
+   // ${clipboardText}
+   // """
+   // `;
 
     const completion = await client.chat.completions.create({
       model: "llama-3.3-70b-versatile",

@@ -1,8 +1,9 @@
 function scanPageForm() {
   // we select all the input types
   const inputs = document.querySelectorAll(
-    'input[type="text"], input[type="email"], input[type="tel"], input[type="number"], textarea'
+    'input:not([type="button"]):not([type="submit"]):not([type="hidden"]):not([type="checkbox"]):not([type="radio"]), textarea, select'
   );
+
   const dynamicTable = [];
 
   inputs.forEach((input) => {
@@ -13,19 +14,23 @@ function scanPageForm() {
       const officialLabel = document.querySelector(`label[for="${input.id}"]`);
       if (officialLabel) label = officialLabel.innerText;
     }
-
-    // Plan de secours si pas de label officiel
     if (!label) {
       label = input.placeholder || input.name || "Unknown";
     }
+    
+    
+    const selector = input.id ? `#${input.id}` : `[name="${input.name}"]`;
 
-    // 3. On crée un identifiant CSS pour retrouver la case plus tard
-    const selector = input.id ? `#${input.id}` : `input[name="${input.name}"]`;
+   
+    let possibleChoices = [];
+    if (input.tagName.toLowerCase() === 'select') {
+      possibleChoices = Array.from(input.options).map(opt => opt.value).filter(val => val !== "");
+    }
 
-    // 4. On ajoute les infos vitales dans notre tableau
     dynamicTable.push({
       targetField: selector,
       labelForIA: label.trim(),
+      choices: possibleChoices, 
       valueToFill: "",
     });
   });
@@ -33,20 +38,13 @@ function scanPageForm() {
   return dynamicTable;
 }
 
-// Lancement automatique au chargement de la page
-// window.addEventListener("load", () => {
-//   // On met un tout petit délai (0.5 seconde) pour être SÛR que le formulaire est affiché
-//   setTimeout(() => {
-//     const result = scanPageForm();
-//     console.log("=== TABLEAU DYNAMIQUE DETECTÉ PAR L'EXTENSION ===");
-//     console.log(result);
-//   }, 500);
-// });
 
 // Function to process dynamicTable data
 async function buildPayload(scrapedFields, clipboardText) {
   const fields = scrapedFields.map((field) => ({
     label: field.labelForIA,
+    // if it is a drop down we add this to the prompt
+    ...(field.choices.length > 0 && { choices: field.choices })
   }));
 
   return {
@@ -75,6 +73,7 @@ async function callAI(scrapedFields, clipboardText) {
 function normalize(text) {
   return text.toLowerCase().trim();
 }
+
 // Function to merge AI results back into the scraped fields
 function mergeAIResult(scrapedFields, aiResult) {
   const normalizedResult = {};
@@ -85,10 +84,10 @@ function mergeAIResult(scrapedFields, aiResult) {
 
   return scrapedFields.map((field) => ({
     ...field,
-
     valueToFill: normalizedResult[normalize(field.labelForIA)] || "",
   }));
 }
+
 // Function to fill the form fields with the values provided by the AI
 function fillForm(fields) {
   console.log("Filling form with values:", fields);
@@ -99,9 +98,12 @@ function fillForm(fields) {
 
     if (!input) return;
 
+    
+
     input.value = field.valueToFill;
 
     input.dispatchEvent(new Event("input", { bubbles: true }));
+    input.dispatchEvent(new Event("change", { bubbles: true }));
   });
 }
 
@@ -109,6 +111,7 @@ function fillForm(fields) {
 document.addEventListener("paste", async (event) => {
   try {
     const fields = scanPageForm();
+    console.log(fields);
 
     if (fields.length === 0) {
       console.log("No form detected.");
