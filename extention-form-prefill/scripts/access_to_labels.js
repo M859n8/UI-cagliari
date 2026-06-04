@@ -35,6 +35,26 @@ function scanPageForm() {
     });
   });
 
+  const radios = document.querySelectorAll('input[type="radio"]');
+  const radioGroups = {};
+
+  radios.forEach((radio) => {
+    if (!radioGroups[radio.name]) {
+      radioGroups[radio.name] = {
+        targetField: `[name="${radio.name}"]`,
+        labelForIA: radio.name, 
+        choices: [],
+        valueToFill: "",
+        isRadio: true
+      };
+    }
+ 
+    radioGroups[radio.name].choices.push(radio.value);
+  });
+
+ 
+  Object.values(radioGroups).forEach(group => dynamicTable.push(group));
+
   return dynamicTable;
 }
 
@@ -88,22 +108,57 @@ function mergeAIResult(scrapedFields, aiResult) {
   }));
 }
 
+// Function to read aloud the filled values
+function speakSummary(fields) {
+  let textToSpeak = "Form filled successfully. Check the following informations before submitting";
+
+  for (const field of fields) {
+    const label = field.labelForIA;
+    let value = field.valueToFill;
+
+    if (!value || value.trim() === "") {
+      value = "nothing";
+    } else {
+      value = value.toString().replace(/\d/g, '$& ');
+    }
+   
+    textToSpeak += `${label}: ${value}, `;
+  }
+
+  const voice = new SpeechSynthesisUtterance(textToSpeak);
+  voice.lang = "en-US";
+  
+  window.speechSynthesis.speak(voice);
+}
+
 // Function to fill the form fields with the values provided by the AI
 function fillForm(fields) {
   console.log("Filling form with values:", fields);
+  
   fields.forEach((field) => {
     if (!field.valueToFill) return;
 
-    const input = document.querySelector(field.targetField);
+  
+    if (field.isRadio) {
+      const groupRadios = document.querySelectorAll(`input[type="radio"][name="${field.labelForIA}"]`);
+      
+      groupRadios.forEach(radio => {
+        if (radio.value.toLowerCase() === field.valueToFill.toLowerCase()) {
+          radio.checked = true; 
+          radio.click();       
+          radio.dispatchEvent(new Event("change", { bubbles: true })); 
+        }
+      });
+    }
+   
+    else {
+      const input = document.querySelector(field.targetField);
+      if (!input) return;
 
-    if (!input) return;
-
-    
-
-    input.value = field.valueToFill;
-
-    input.dispatchEvent(new Event("input", { bubbles: true }));
-    input.dispatchEvent(new Event("change", { bubbles: true }));
+      input.value = field.valueToFill;
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      input.dispatchEvent(new Event("change", { bubbles: true }));
+    }
   });
 }
 
@@ -139,6 +194,8 @@ document.addEventListener("paste", async (event) => {
     console.log("Fields after merge:", fieldsWithValues);
 
     fillForm(fieldsWithValues);
+
+    speakSummary(fieldsWithValues);
 
     console.log("Form filled successfully.");
   } catch (error) {
