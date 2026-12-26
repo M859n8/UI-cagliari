@@ -31,24 +31,8 @@ app.post("/parse", async (req, res) => {
     Text: "${clipboardText}"`;
 
 
-
-
-   // const prompt = `
-   // You are a form autofill AI.
-//
-   // Return ONLY valid JSON.
-//
-   // Form fields:
-   // ${JSON.stringify(fields, null, 2)}
-//
-   // Clipboard text:
-   // """
-   // ${clipboardText}
-   // """
-   // `;
-
     const completion = await client.chat.completions.create({
-      model: "llama-3.3-70b-versatile",
+      model: "openai/gpt-oss-20b",
 
       messages: [
         {
